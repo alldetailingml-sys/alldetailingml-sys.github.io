@@ -76,6 +76,28 @@
   .check { position: absolute; top: -9px; right: 12px; background: var(--dorado); color: #111; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 2px 9px; display: none; }
   .serv[aria-pressed="true"] .check { display: block; }
 
+  .tipos { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+
+  /* ---------- suscriptores ---------- */
+  .socio { margin-top: 26px; background: linear-gradient(180deg, rgba(212,175,55,.10), var(--panel) 70%); border: 1px solid #4a3f1c; border-radius: 16px; padding: 16px; }
+  .socio h3 { margin: 0; font-family: "Bebas Neue", Impact, sans-serif; font-weight: 400; font-size: 24px; letter-spacing: .04em; color: var(--dorado2); }
+  .socio p { margin: 4px 0 0; color: var(--gris); font-size: 14px; }
+  .socio .btn { margin-top: 12px; }
+  .socio form { margin-top: 12px; }
+  .socio .plan { display: grid; gap: 8px; margin-top: 12px; }
+  .cupo { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--panel2); border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .cupo b { color: var(--dorado); }
+  .puntos { display: flex; gap: 5px; } .puntos i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--dorado); } .puntos i.u { background: var(--dorado); }
+  .linkchico { background: none; border: 0; padding: 0; margin-top: 10px; color: var(--gris); font-size: 13px; text-decoration: underline; cursor: pointer; }
+  .dia .prio { display: block; font-size: 9px; font-weight: 700; letter-spacing: .06em; color: var(--dorado2); text-transform: uppercase; }
+  .dia[aria-pressed="true"] .prio { color: #3b300c; }
+  .dia.sincupo .libres { color: var(--gris2); }
+  .tipo { padding: 14px 10px; text-align: center; cursor: pointer; font-weight: 700; font-size: 16px; background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; }
+  .tipo[aria-pressed="true"] { border-color: var(--dorado); background: rgba(212,175,55,.14); color: var(--dorado2); box-shadow: 0 0 0 1px var(--dorado) inset; }
+  .precios { display: grid; justify-items: end; gap: 1px; white-space: nowrap; font-size: 12px; color: var(--gris); }
+  .precios b { color: var(--dorado); font-size: 15px; font-weight: 700; }
+  .precios .off { opacity: .4; }
+
   /* ---------- calendario ---------- */
   .dias { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
   .dias::-webkit-scrollbar { height: 6px; } .dias::-webkit-scrollbar-thumb { background: var(--linea); border-radius: 3px; }
@@ -154,7 +176,7 @@
 </style>
 </head>
 <body>
-<div class="demo" id="demo" hidden>Vista de prueba: las reservas no se guardan.</div>
+<div class="demo" id="demo" hidden>PÁGINA DE PRUEBA · no se guarda nada. Para probar el modo suscriptor: WhatsApp <b>2262 000000</b> · patente <b>AA000AA</b> (suscriptor de ejemplo, no es real).</div>
 
 <header class="hero">
   <h1 class="logo"><span class="all">ALL</span> <span class="det">DETAILING</span></h1>
@@ -170,21 +192,58 @@
   <div id="cargando" class="cargando">Cargando turnos…</div>
 
   <div id="reserva" hidden>
+    <section class="socio" id="socio">
+      <div id="socioFuera">
+        <h3>¿Tenés el plan mensual?</h3>
+        <p>Entrá con tu WhatsApp y tu patente para reservar tus 2 lavados del mes antes que el resto.</p>
+        <button type="button" class="btn btn-sec" id="socioAbrir">Soy suscriptor</button>
+        <form id="socioForm" hidden novalidate>
+          <div class="fila">
+            <label>WhatsApp <small>el que nos diste al suscribirte</small>
+              <input id="socioTel" type="tel" inputmode="tel" maxlength="20" placeholder="2262 123456">
+            </label>
+            <label>Patente <small>del vehículo del plan</small>
+              <input id="socioPat" maxlength="12" autocapitalize="characters" placeholder="AB123CD">
+            </label>
+          </div>
+          <p class="error" id="socioError" role="alert"></p>
+          <button class="btn btn-rojo" type="submit" id="socioEntrar">Entrar</button>
+        </form>
+        <p style="margin-top:10px">¿Todavía no lo tenés? 2 lavados detallados por mes (el 2.º con encerado), elegís vos el día y el horario, sin permanencia. Consultanos por WhatsApp.</p>
+        <div class="plan" id="planPrecios"></div>
+      </div>
+      <div id="socioDentro" hidden>
+        <h3 id="socioHola"></h3>
+        <p id="socioAuto"></p>
+        <div class="plan" id="socioCupos"></div>
+        <p>Tu plan se renueva el día <b id="socioDia" style="color:var(--dorado)"></b> de cada mes. Los lavados no usados no pasan al período siguiente. Si cancelás por WhatsApp con 24 h de aviso, el lavado vuelve a tu cupo. Si no venís, cuenta como usado.</p>
+        <div class="pago" id="socioPago"></div>
+        <button type="button" class="linkchico" id="socioSalir">No soy yo · salir</button>
+      </div>
+    </section>
+
     <section class="paso" id="paso1">
       <h2><span class="n">1</span>Elegí el servicio</h2>
+      <p class="ayuda">¿Qué vehículo traés?</p>
+      <div class="tipos" id="tipos" role="group" aria-label="Tipo de vehículo">
+        <button type="button" class="tipo" data-t="Auto" aria-pressed="false">Auto</button>
+        <button type="button" class="tipo" data-t="SUV" aria-pressed="false">SUV</button>
+        <button type="button" class="tipo" data-t="Camioneta" aria-pressed="false">Camioneta</button>
+      </div>
       <div class="servicios" id="servicios"></div>
     </section>
 
     <section class="paso" id="paso2">
-      <h2><span class="n">2</span>Elegí día y horario</h2>
+      <h2><span class="n" id="n2">2</span>Elegí día y horario</h2>
       <p class="ayuda" id="ayudaDia">Tocá un día para ver los horarios libres.</p>
       <div class="dias" id="dias" role="group" aria-label="Días"></div>
       <div id="horas"></div>
     </section>
 
     <section class="paso" id="paso3">
-      <h2><span class="n">3</span>Tus datos</h2>
+      <h2><span class="n" id="n3">3</span><span id="t3">Tus datos</span></h2>
       <form id="form" novalidate>
+        <div id="datosPublico">
         <div class="fila">
           <label>Nombre y apellido
             <input id="nombre" autocomplete="name" maxlength="80" required>
@@ -200,6 +259,7 @@
           <label>Patente <small>opcional</small>
             <input id="patente" maxlength="12" autocapitalize="characters">
           </label>
+        </div>
         </div>
         <label>Comentario <small>opcional</small>
           <textarea id="comentario" maxlength="300" placeholder="Ej.: tiene mucho barro, pelos de perro…"></textarea>
@@ -236,15 +296,37 @@ const DIAS_ES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const DIAS_LARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
-const st = { datos: null, servicio: null, fecha: null, hora: null };
+const st = { datos: null, tipo: null, servicio: null, fecha: null, hora: null, socio: null };
+const CUPO = 2;            // lavados por período del plan
+/** Período del plan: va del día del alta (ej. 15) al día anterior del mes siguiente. Devuelve la fecha de inicio. */
+function cicloDe(f, dia) {
+  const [y, m, d] = f.split('-').map(Number);
+  const tope = (yy, mm) => Math.min(dia, new Date(yy, mm, 0).getDate()); // si se suscribió un 31, en meses cortos arranca el último día
+  let yy = y, mm = m;
+  if (d < tope(y, m)) { mm -= 1; if (mm === 0) { mm = 12; yy -= 1; } }
+  return yy + '-' + String(mm).padStart(2, '0') + '-' + String(tope(yy, mm)).padStart(2, '0');
+}
+function finCiclo(ini, dia) {
+  let [y, m] = ini.split('-').map(Number); m += 1; if (m === 13) { m = 1; y += 1; }
+  const d = new Date(y, m - 1, Math.min(dia, new Date(y, m, 0).getDate()) - 1, 12);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+const ddmm = (f) => f.slice(8, 10) + '/' + f.slice(5, 7);
+const mesDe = (f) => st.socio ? cicloDe(f, st.socio.dia) : f.slice(0, 7);
+const periodo = (ini) => 'del ' + ddmm(ini) + ' al ' + ddmm(finCiclo(ini, st.socio.dia));
+const MESES_LARGO = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const usados = (m) => (st.socio && st.socio.usados[m]) || 0;
+const tipoKey = (t) => ({ Auto: 'auto', SUV: 'suv', Camioneta: 'camioneta' })[t];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------------- servidor (o demo fuera de Google) ---------------- */
 async function api(fn, ...args) {
   if (!IS_GAS) return DEMO[fn](...args);
-  let url = window.API_URL + '?api=' + (fn === 'reservar' ? 'reservar' : 'datos') + '&t=' + Date.now();
+  let url = window.API_URL + '?api=' + ({ reservar: 'reservar', suscriptor: 'suscriptor' }[fn] || 'datos') + '&t=' + Date.now();
   if (fn === 'reservar') url += '&d=' + encodeURIComponent(JSON.stringify(args[0]));
+  if (fn === 'suscriptor') url += '&tel=' + encodeURIComponent(args[0]) + '&pat=' + encodeURIComponent(args[1]);
+  if (fn === 'getDatos' && args[0]) url += '&socio=' + encodeURIComponent(args[0].tel) + '&pat=' + encodeURIComponent(args[0].patente);
   let r;
   try { r = await fetch(url).then((x) => x.json()); }
   catch (e) { throw new Error('No hay conexión. Revisá internet y probá de nuevo.'); }
@@ -253,30 +335,66 @@ async function api(fn, ...args) {
 }
 
 const DEMO = (() => {
+  // Copia en memoria de lo que haría el servidor. Las reglas son las mismas que iría en Code.gs.
   const HORARIOS = ['08:00', '09:00', '10:00', '11:00', '12:00', '15:00', '16:00', '17:00', '18:00'];
+  const DIAS_PUBLICO = 14, DIAS_SOCIO = 35, ANTICIPACION_HS = 1;
   const servicios = [
-    { id: 'lavado', nombre: 'Lavado detallado', descripcion: 'Lavado completo por dentro y por fuera, a mano y con productos de pH neutro.', incluye: ['Prelavado y lavado a mano con shampoo de pH neutro en toda la carrocería', 'Limpieza de pasarruedas, llantas e interior de llantas', 'Encerado rápido', 'Aspirado y limpieza de interior', 'Rehabilitación de plásticos interiores', 'Acondicionador de cubiertas', 'Limpieza de vidrios'], precio: null, ocupa: 1 },
-    { id: 'encerado', nombre: 'Encerado en pasta', descripcion: 'Cera en pasta aplicada a mano para dar brillo profundo y proteger la pintura. Se contrata aparte.', incluye: ['Cera en pasta Vonixx', 'Aplicación y retiro 100 % a mano'], precio: null, ocupa: 1 },
-    { id: 'abrillantado', nombre: 'Abrillantado', descripcion: 'Lavado detallado más descontaminación y pulido en un solo paso para recuperar el brillo de la pintura.', incluye: ['Lavado detallado completo', 'Descontaminación de pintura con clay bar', 'Pulido de un solo paso'], precio: null, ocupa: 1 },
-    { id: 'opticas', nombre: 'Pulido de ópticas', descripcion: 'Recuperamos la transparencia de las ópticas opacas o amarillentas.', incluye: ['Lijado de ópticas', 'Pulido de ópticas', 'Sellado con cera (protección por 6 meses)'], precio: null, ocupa: 1 },
-    { id: 'ceramico', nombre: 'Tratamiento cerámico', descripcion: 'La protección más completa: lavado, descontaminación, pulido y sellado cerámico de la pintura.', incluye: ['Lavado detallado completo', 'Descontaminación de pintura', 'Pulido', 'Sellado cerámico'], precio: null, ocupa: 1 }
+    { id: 'lavado', nombre: 'Lavado detallado', descripcion: 'Lavado completo por dentro y por fuera, a mano y con productos de pH neutro.', incluye: ['Prelavado y lavado a mano con shampoo de pH neutro en toda la carrocería', 'Limpieza de pasarruedas, llantas e interior de llantas', 'Encerado rápido', 'Aspirado y limpieza de interior', 'Rehabilitación de plásticos interiores', 'Acondicionador de cubiertas', 'Limpieza de vidrios'], precios: { auto: 35000, suv: 45000, camioneta: 50000 }, ocupa: 1 },
+    { id: 'encerado', nombre: 'Encerado en pasta', descripcion: 'Cera en pasta aplicada a mano para dar brillo profundo y proteger la pintura. Se contrata aparte.', incluye: ['Cera en pasta Vonixx', 'Aplicación y retiro 100 % a mano'], precios: {}, ocupa: 1 },
+    { id: 'abrillantado', nombre: 'Abrillantado', descripcion: 'Lavado detallado más descontaminación y pulido en un solo paso para recuperar el brillo de la pintura.', incluye: ['Lavado detallado completo', 'Descontaminación de pintura con clay bar', 'Pulido de un solo paso'], precios: {}, ocupa: 1 },
+    { id: 'opticas', nombre: 'Pulido de ópticas', descripcion: 'Recuperamos la transparencia de las ópticas opacas o amarillentas.', incluye: ['Lijado de ópticas', 'Pulido de ópticas', 'Sellado con cera (protección por 6 meses)'], precios: {}, ocupa: 1 },
+    { id: 'ceramico', nombre: 'Tratamiento cerámico', descripcion: 'La protección más completa: lavado, descontaminación, pulido y sellado cerámico de la pintura.', incluye: ['Lavado detallado completo', 'Descontaminación de pintura', 'Pulido', 'Sellado cerámico'], precios: {}, ocupa: 1 }
   ];
+  // Hoja "Suscriptores" (ejemplo, NO es un cliente real).
+  const suscriptores = [{ tel: '2262000000', patente: 'AA000AA', nombre: 'Suscriptor de ejemplo', vehiculo: 'Auto de ejemplo', tipo: 'Auto', alta: '2026-11-15', activo: true }];
+  const diaAlta = (x) => Number(x.alta.slice(8, 10));
+  const turnos = []; // { fecha, hora, tel, socio, estado }
   const pad = (n) => String(n).padStart(2, '0');
   const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-  const dias = [];
-  const ahora = new Date();
-  for (let i = 0; i < 14; i++) {
-    const d = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + i, 12);
-    if (d.getDay() === 0) continue;
-    const f = iso(d);
-    dias.push({ fecha: f, slots: HORARIOS.map((h, j) => {
-      const pasado = new Date(f + 'T' + h + ':00') <= new Date(Date.now() + 3600000);
-      return { hora: h, libre: !pasado };
-    }) });
+  const soloNum = (x) => String(x || '').replace(/\D/g, '').slice(-10);
+  const pat = (x) => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const vivo = (t) => t.estado !== 'Cancelado';
+  const buscar = (tel, patente) => suscriptores.find((x) => x.activo && soloNum(x.tel) === soloNum(tel) && pat(x.patente) === pat(patente));
+  const usadosDe = (x) => turnos.filter((t) => vivo(t) && t.socio && soloNum(t.tel) === soloNum(x.tel)).reduce((o, t) => { const c = cicloDe(t.fecha, diaAlta(x)); o[c] = (o[c] || 0) + 1; return o; }, {});
+  function dias(cant) {
+    const out = [], ahora = new Date();
+    for (let i = 0; i < cant; i++) {
+      const d = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + i, 12);
+      if (d.getDay() === 0) continue;
+      const f = iso(d);
+      out.push({ fecha: f, prioridad: i >= DIAS_PUBLICO, slots: HORARIOS.map((h) => ({ hora: h,
+        libre: new Date(f + 'T' + h + ':00') > new Date(Date.now() + ANTICIPACION_HS * 3600000) && !turnos.some((t) => vivo(t) && t.fecha === f && t.hora === h) })) });
+    }
+    return out;
   }
+  const espera = (v, ms) => new Promise((ok) => setTimeout(() => ok(v), ms || 250));
+  const falla = (m) => new Promise((_, no) => setTimeout(() => no(new Error(m)), 250));
   return {
-    getDatos: () => new Promise((ok) => setTimeout(() => ok({ negocio: { whatsapp: '5492262367716', direccion: '', instagram: '' }, servicios, horarios: HORARIOS, dias }), 300)),
-    reservar: (d) => new Promise((ok) => setTimeout(() => ok({ id: 'AD-0001', fecha: d.fecha, hora: d.hora, servicio: servicios.find((s) => s.id === d.servicio).nombre, whatsapp: '5492262367716' }), 500))
+    getDatos: (socio) => espera({ negocio: { whatsapp: '5492262367716', direccion: '22 y 63, Necochea', instagram: '', alias: 'leandro.casarin2005', mpLink: 'https://link.mercadopago.com.ar/alldetailing', plan: { Auto: 60000, SUV: 75000, Camioneta: 85000 } }, servicios, horarios: HORARIOS, dias: dias(socio ? DIAS_SOCIO : DIAS_PUBLICO) }),
+    suscriptor: (tel, patente) => {
+      const x = buscar(tel, patente);
+      if (!x) return falla('No encontramos un plan con ese WhatsApp y esa patente. Escribinos por WhatsApp y lo vemos.');
+      return espera({ nombre: x.nombre, vehiculo: x.vehiculo, patente: x.patente, tipo: x.tipo, tel: x.tel, dia: diaAlta(x), alta: x.alta, usados: usadosDe(x) });
+    },
+    reservar: (d) => {
+      const serv = servicios.find((s) => s.id === d.servicio);
+      let x = null;
+      if (d.socio) {
+        x = buscar(d.socio.tel, d.socio.patente);
+        if (!x) return falla('No encontramos tu plan. Escribinos por WhatsApp.');
+        const c = cicloDe(d.fecha, diaAlta(x));
+        if ((usadosDe(x)[c] || 0) >= CUPO) return falla('Ya reservaste tus ' + CUPO + ' lavados del ' + ddmm(c) + ' al ' + ddmm(finCiclo(c, diaAlta(x))) + '. Los lavados no se acumulan.');
+        if (!dias(DIAS_SOCIO).some((z) => z.fecha === d.fecha)) return falla('Ese día no está disponible.');
+      } else if (!dias(DIAS_PUBLICO).some((z) => z.fecha === d.fecha)) return falla('Ese día no está disponible.');
+      const tel = x ? x.tel : d.whatsapp;
+      if (turnos.some((t) => vivo(t) && t.fecha === d.fecha && t.hora === d.hora)) return falla('Uy, ese horario se acaba de ocupar. Elegí otro.');
+      if (turnos.some((t) => vivo(t) && t.fecha === d.fecha && soloNum(t.tel) === soloNum(tel))) return falla('Ya tenés un turno reservado ese día. Si querés cambiarlo, escribinos por WhatsApp.');
+      const n = x ? (usadosDe(x)[cicloDe(d.fecha, diaAlta(x))] || 0) + 1 : 0;
+      turnos.push({ fecha: d.fecha, hora: d.hora, tel, socio: !!x, estado: 'Pendiente' });
+      const id = 'AD-' + pad(turnos.length).padStart(4, '0');
+      if (x) return espera({ id, fecha: d.fecha, hora: d.hora, servicio: 'Plan mensual · lavado ' + n + ' de ' + CUPO + (n === CUPO ? ' con encerado' : ''), tipo: x.tipo, precio: null, socio: true, whatsapp: '5492262367716' }, 400);
+      return espera({ id, fecha: d.fecha, hora: d.hora, servicio: serv.nombre, tipo: d.tipo, precio: serv.precios[tipoKey(d.tipo)] || null, whatsapp: '5492262367716' }, 400);
+    }
   };
 })();
 
@@ -285,7 +403,16 @@ function fechaObj(f) { const [y, m, d] = f.split('-').map(Number); return new Da
 function fechaLarga(f) { const d = fechaObj(f); return DIAS_LARGO[d.getDay()] + ' ' + d.getDate() + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]; }
 function fechaCorta(f) { const d = fechaObj(f); return DIAS_ES[d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); }
 function precio(p) { return p ? '$ ' + Number(p).toLocaleString('es-AR') : null; }
+function precioSel(s) { return s && st.tipo ? s.precios[tipoKey(st.tipo)] : null; }
+function preciosHtml(s) {
+  const tipos = ['Auto', 'SUV', 'Camioneta'];
+  if (!tipos.some((t) => s.precios[tipoKey(t)])) return '<span class="precio consultar">Consultá el precio</span>';
+  const fila = (t) => { const v = s.precios[tipoKey(t)]; return `<span class="${st.tipo && st.tipo !== t ? 'off' : ''}">${t} <b>${v ? precio(v) : 'consultar'}</b></span>`; };
+  return `<div class="precios">${tipos.map(fila).join('')}</div>`;
+}
 function servSel() { return st.datos.servicios.find((s) => s.id === st.servicio) || null; }
+/** Nombre del lavado del plan según cuántos lleva ese mes. */
+function lavadoSocio(f) { const n = usados(mesDe(f)) + 1; return n > CUPO ? null : 'Lavado ' + n + ' de ' + CUPO + (n === CUPO ? ' con encerado' : ''); }
 
 /** ¿Se puede empezar este servicio a esta hora? (necesita "ocupa" turnos seguidos libres) */
 function entra(dia, i, ocupa) {
@@ -293,7 +420,10 @@ function entra(dia, i, ocupa) {
   for (let k = 0; k < ocupa; k++) if (!dia.slots[i + k].libre) return false;
   return true;
 }
+const antesAlta = (f) => !!(st.socio && st.socio.alta && f < st.socio.alta);
 function libresDelDia(dia) {
+  if (antesAlta(dia.fecha)) return 0;
+  if (st.socio && usados(mesDe(dia.fecha)) >= CUPO) return 0;
   const ocupa = servSel() ? servSel().ocupa : 1;
   return dia.slots.filter((_, i) => entra(dia, i, ocupa)).length;
 }
@@ -305,7 +435,7 @@ function renderServicios() {
       <span class="check">Elegido</span>
       <div class="serv-top">
         <h3>${esc(s.nombre)}</h3>
-        ${precio(s.precio) ? `<span class="precio">${precio(s.precio)}</span>` : `<span class="precio consultar">Consultá el precio</span>`}
+        ${preciosHtml(s)}
       </div>
       ${s.descripcion ? `<p>${esc(s.descripcion)}</p>` : ''}
       ${s.incluye.length ? `<ul>${s.incluye.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
@@ -318,9 +448,10 @@ function renderDias() {
   if (!dias.length) { $('dias').innerHTML = ''; return; }
   $('dias').innerHTML = dias.map((d) => {
     const o = fechaObj(d.fecha); const n = libresDelDia(d);
-    return `<button type="button" class="dia ${n ? '' : 'lleno'}" data-f="${d.fecha}" aria-pressed="${d.fecha === st.fecha}">
+    const sinCupo = st.socio && usados(mesDe(d.fecha)) >= CUPO;
+    return `<button type="button" class="dia ${n ? '' : 'lleno'} ${sinCupo ? 'sincupo' : ''}" data-f="${d.fecha}" aria-pressed="${d.fecha === st.fecha}">
       <span class="dw">${DIAS_ES[o.getDay()]}</span><span class="dn">${o.getDate()}</span><span class="dm">${MESES[o.getMonth()]}</span>
-      <span class="libres">${n ? n + (n === 1 ? ' libre' : ' libres') : 'Completo'}</span></button>`;
+      <span class="libres">${antesAlta(d.fecha) ? 'Antes del plan' : sinCupo ? 'Cupo usado' : n ? n + (n === 1 ? ' libre' : ' libres') : 'Completo'}</span>${st.socio && d.prioridad ? '<span class="prio">★ Solo plan</span>' : ''}</button>`;
   }).join('');
 }
 
@@ -332,6 +463,11 @@ function renderHoras() {
   const man = [], tar = [];
   dia.slots.forEach((s, i) => (Number(s.hora.slice(0, 2)) < 14 ? man : tar).push(btn(s, i)));
   const hay = libresDelDia(dia) > 0;
+  if (antesAlta(dia.fecha)) { $('horas').innerHTML = `<div class="vacio">Tu plan arranca el ${ddmm(st.socio.alta)}. Elegí un día desde esa fecha.</div>`; return; }
+  if (st.socio && usados(mesDe(dia.fecha)) >= CUPO) {
+    $('horas').innerHTML = `<div class="vacio">Ya reservaste tus ${CUPO} lavados ${periodo(mesDe(dia.fecha))}. Los lavados no se acumulan: elegí un día del período siguiente.</div>`;
+    return;
+  }
   $('horas').innerHTML = `
     <div class="franja"><h4>Mañana · 8 a 13 hs</h4><div class="horas">${man.join('')}</div></div>
     <div class="franja"><h4>Tarde · 15 a 19 hs</h4><div class="horas">${tar.join('')}</div></div>
@@ -341,11 +477,49 @@ function renderHoras() {
 function renderResumen() {
   const s = servSel();
   const linea = (k, v) => `<div>${k}: ${v ? `<b>${esc(v)}</b>` : '<span class="falta">sin elegir</span>'}</div>`;
-  $('resumen').innerHTML = linea('Servicio', s && s.nombre) + linea('Día', st.fecha && fechaLarga(st.fecha)) + linea('Horario', st.hora && st.hora + ' hs');
-  $('enviar').disabled = !(s && st.fecha && st.hora);
+  if (st.socio) {
+    const lav = st.fecha && !antesAlta(st.fecha) && lavadoSocio(st.fecha);
+    $('resumen').innerHTML = linea('Vehículo', st.socio.vehiculo + ' (' + st.socio.patente + ')') + linea('Servicio', lav && lav + ' · incluido en tu plan') + linea('Día', st.fecha && fechaLarga(st.fecha)) + linea('Horario', st.hora && st.hora + ' hs');
+    $('enviar').disabled = !(lav && st.fecha && st.hora);
+    return;
+  }
+  $('resumen').innerHTML = linea('Vehículo', st.tipo && (st.tipo + (precioSel(s) ? ' · ' + precio(precioSel(s)) : ''))) + linea('Servicio', s && s.nombre) + linea('Día', st.fecha && fechaLarga(st.fecha)) + linea('Horario', st.hora && st.hora + ' hs');
+  $('enviar').disabled = !(st.tipo && s && st.fecha && st.hora);
 }
 
-function renderTodo() { renderServicios(); renderDias(); renderHoras(); renderResumen(); }
+function renderTipos() { document.querySelectorAll('.tipo').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === st.tipo))); }
+
+const precioPlan = (t) => (st.datos.negocio.plan || {})[t] || null;
+/** Datos de pago: salen de la hoja Ajustes (alias y link de pago de Mercado Pago). */
+function pagoHtml(tipo) {
+  const n = st.datos.negocio, monto = precio(precioPlan(tipo));
+  const alias = n.alias ? `<div class="cupo"><span>Alias: <b>${esc(n.alias)}</b></span><button type="button" class="btn btn-sec" style="width:auto;padding:8px 12px" data-copiar="${esc(n.alias)}">Copiar</button></div>`
+                        : `<div class="cupo"><span>Alias: <b>[falta cargarlo]</b></span></div>`;
+  const mp = n.mpLink ? `<a class="btn btn-wa" style="background:#009ee3;color:#fff" href="${esc(n.mpLink)}" target="_blank" rel="noopener">Pagar con Mercado Pago</a>${monto ? `<p style="margin:0;text-align:center">Cuando se abra, escribí el monto: <b style="color:var(--dorado)">${monto}</b></p>` : ''}`
+                      : `<div class="cupo"><span>Botón de Mercado Pago: <b>[falta el link de pago]</b></span></div>`;
+  if (!n.alias && !n.mpLink) return '';
+  return `<h3 style="margin-top:14px;font-size:20px">Pagá tu mes${monto ? ' · ' + monto : ''}</h3><p>Transferencia o Mercado Pago. También en efectivo en el local. Después mandanos el comprobante por WhatsApp.</p><div class="plan">${alias}${mp}</div>`;
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-copiar]'); if (!b) return; navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); b.textContent = '¡Copiado!'; });
+
+function renderSocio() {
+  const dentro = !!st.socio;
+  $('planPrecios').innerHTML = ['Auto', 'SUV', 'Camioneta'].filter(precioPlan).map((t) => `<div class="cupo"><span>${t}</span><b>${precio(precioPlan(t))} por mes</b></div>`).join('');
+  $('socioFuera').hidden = dentro; $('socioDentro').hidden = !dentro;
+  $('paso1').hidden = dentro; $('datosPublico').hidden = dentro;
+  $('n2').textContent = dentro ? '1' : '2'; $('n3').textContent = dentro ? '2' : '3';
+  $('t3').textContent = dentro ? 'Confirmá' : 'Tus datos';
+  $('enviar').textContent = dentro ? 'Reservar lavado del plan' : 'Reservar turno';
+  if (!dentro) return;
+  $('socioHola').textContent = 'Hola, ' + st.socio.nombre;
+  $('socioDia').textContent = st.socio.dia;
+  $('socioPago').innerHTML = pagoHtml(st.socio.tipo);
+  $('socioAuto').textContent = 'Plan mensual · ' + st.socio.vehiculo + ' · ' + st.socio.patente + ' (único vehículo del plan)';
+  const meses = [...new Set(st.datos.dias.map((d) => mesDe(d.fecha)))];
+  $('socioCupos').innerHTML = meses.map((m) => { const u = usados(m); return `<div class="cupo"><span>${periodo(m)[0].toUpperCase() + periodo(m).slice(1)}: <b>${u} de ${CUPO}</b> lavados reservados</span><span class="puntos">${Array.from({ length: CUPO }, (_, i) => `<i class="${i < u ? 'u' : ''}"></i>`).join('')}</span></div>`; }).join('');
+}
+
+function renderTodo() { renderSocio(); renderTipos(); renderServicios(); renderDias(); renderHoras(); renderResumen(); }
 
 function renderPie() {
   const n = st.datos.negocio; const partes = [];
@@ -357,6 +531,29 @@ function renderPie() {
 }
 
 /* ---------------- eventos ---------------- */
+$('socioAbrir').addEventListener('click', () => { $('socioForm').hidden = false; $('socioAbrir').hidden = true; $('socioTel').focus(); });
+$('socioForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('socioError').textContent = '';
+  const tel = $('socioTel').value.replace(/\D/g, ''), pat = $('socioPat').value.trim();
+  if (tel.length < 8) { $('socioError').textContent = 'Revisá tu WhatsApp (con característica, sin 0 ni 15).'; return; }
+  if (pat.length < 6) { $('socioError').textContent = 'Escribí la patente del vehículo del plan.'; return; }
+  $('socioEntrar').disabled = true; $('socioEntrar').textContent = 'Buscando tu plan…';
+  try {
+    st.socio = await api('suscriptor', tel, pat);
+    st.servicio = 'lavado'; st.tipo = st.socio.tipo; st.hora = null;
+    await recargarDisponibilidad();
+  } catch (err) { $('socioError').textContent = err.message; }
+  finally { $('socioEntrar').disabled = false; $('socioEntrar').textContent = 'Entrar'; }
+});
+$('socioSalir').addEventListener('click', async () => {
+  st.socio = null; st.servicio = null; st.tipo = null; st.hora = null; $('socioForm').reset();
+  await recargarDisponibilidad();
+});
+$('tipos').addEventListener('click', (e) => {
+  const b = e.target.closest('.tipo'); if (!b) return;
+  st.tipo = b.dataset.t;
+  renderTipos(); renderServicios(); renderResumen();
+});
 $('servicios').addEventListener('click', (e) => {
   const b = e.target.closest('.serv'); if (!b) return;
   st.servicio = b.dataset.id;
@@ -384,6 +581,18 @@ $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('error').textContent = '';
   const v = (id) => $(id).value.trim();
+  if (st.socio) {
+    if (!st.fecha || !st.hora) return falla('Elegí día y horario.');
+    const b = $('enviar'); b.disabled = true; b.textContent = 'Reservando…';
+    try {
+      const r = await api('reservar', { socio: { tel: st.socio.tel, patente: st.socio.patente }, servicio: 'lavado', fecha: st.fecha, hora: st.hora, comentario: v('comentario'), web: v('web') });
+      st.socio.usados[mesDe(r.fecha)] = usados(mesDe(r.fecha)) + 1;
+      mostrarOk(r, { nombre: st.socio.nombre, vehiculo: st.socio.vehiculo, patente: st.socio.patente, comentario: v('comentario') });
+    } catch (err) { falla(err.message); recargarDisponibilidad(); }
+    finally { renderSocio(); renderResumen(); }
+    return;
+  }
+  if (!st.tipo) return falla('Elegí si traés auto, SUV o camioneta.');
   if (!servSel()) return falla('Elegí un servicio.');
   if (!st.fecha || !st.hora) return falla('Elegí día y horario.');
   if (v('nombre').length < 2) return falla('Escribí tu nombre.', 'nombre');
@@ -393,7 +602,7 @@ $('form').addEventListener('submit', async (e) => {
 
   const btn = $('enviar'); btn.disabled = true; btn.textContent = 'Reservando…';
   try {
-    const r = await api('reservar', { servicio: st.servicio, fecha: st.fecha, hora: st.hora, nombre: v('nombre'), whatsapp: tel, vehiculo: v('vehiculo'), patente: v('patente'), comentario: v('comentario'), web: v('web') });
+    const r = await api('reservar', { servicio: st.servicio, tipo: st.tipo, fecha: st.fecha, hora: st.hora, nombre: v('nombre'), whatsapp: tel, vehiculo: v('vehiculo'), patente: v('patente'), comentario: v('comentario'), web: v('web') });
     mostrarOk(r, { nombre: v('nombre'), vehiculo: v('vehiculo'), patente: v('patente').toUpperCase(), comentario: v('comentario') });
   } catch (err) {
     falla((err && err.message) || 'No se pudo reservar. Probá de nuevo.');
@@ -406,10 +615,10 @@ function falla(msg, campo) { $('error').textContent = msg; if (campo) $(campo).f
 function mostrarOk(r, c) {
   const vehiculo = c.vehiculo + (c.patente ? ' (' + c.patente + ')' : '');
   const msg = [
-    '¡Hola ALL DETAILING! Reservé un turno desde la página:',
+    r.socio ? '¡Hola ALL DETAILING! Soy suscriptor del plan mensual y reservé un lavado:' : '¡Hola ALL DETAILING! Reservé un turno desde la página:',
     '',
     '📅 ' + fechaCorta(r.fecha) + ' a las ' + r.hora + ' hs',
-    '🚙 Servicio: ' + r.servicio,
+    '🚙 Servicio: ' + r.servicio + ' (' + (r.tipo || st.tipo) + ')' + (r.precio ? ' · ' + precio(r.precio) : ''),
     '🔧 Vehículo: ' + vehiculo,
     '👤 Nombre: ' + c.nombre,
     c.comentario ? '💬 ' + c.comentario : null,
@@ -417,7 +626,7 @@ function mostrarOk(r, c) {
     'Turno N° ' + r.id
   ].filter((x) => x !== null).join('\n');
 
-  $('okResumen').innerHTML = `<div>Turno: <b>${esc(r.id)}</b></div><div>Servicio: <b>${esc(r.servicio)}</b></div><div>Día: <b>${esc(fechaLarga(r.fecha))}</b></div><div>Horario: <b>${esc(r.hora)} hs</b></div><div>Vehículo: <b>${esc(vehiculo)}</b></div>`;
+  $('okResumen').innerHTML = `<div>Turno: <b>${esc(r.id)}</b></div><div>Servicio: <b>${esc(r.servicio)} · ${esc(r.tipo || st.tipo)}${r.precio ? ' · ' + esc(precio(r.precio)) : ''}</b></div><div>Día: <b>${esc(fechaLarga(r.fecha))}</b></div><div>Horario: <b>${esc(r.hora)} hs</b></div><div>Vehículo: <b>${esc(vehiculo)}</b></div>`;
   const wa = r.whatsapp || st.datos.negocio.whatsapp;
   $('okWa').hidden = !wa; $('okSinWa').hidden = !!wa;
   if (wa) $('okWa').href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(msg);
@@ -432,7 +641,7 @@ $('otro').addEventListener('click', async () => {
 });
 
 async function recargarDisponibilidad() {
-  try { const d = await api('getDatos'); st.datos = d; if (st.fecha && !d.dias.some((x) => x.fecha === st.fecha)) st.fecha = null; } catch (e) { /* se queda con lo que tenía */ }
+  try { const d = await api('getDatos', st.socio); st.datos = d; if (st.fecha && !d.dias.some((x) => x.fecha === st.fecha)) st.fecha = null; } catch (e) { /* se queda con lo que tenía */ }
   if (st.hora) { const dia = st.datos.dias.find((d) => d.fecha === st.fecha); const i = dia ? dia.slots.findIndex((s) => s.hora === st.hora) : -1; if (!dia || !entra(dia, i, servSel() ? servSel().ocupa : 1)) st.hora = null; }
   renderTodo();
 }
