@@ -92,6 +92,12 @@
   .dia .prio { display: block; font-size: 9px; font-weight: 700; letter-spacing: .06em; color: var(--dorado2); text-transform: uppercase; }
   .dia[aria-pressed="true"] .prio { color: #3b300c; }
   .dia.sincupo .libres { color: var(--gris2); }
+  .beneficios { margin: 8px 0 12px; padding: 0; list-style: none; display: grid; gap: 4px; }
+  .beneficios li { position: relative; padding-left: 20px; font-size: 14px; color: #dcd8cf; }
+  .beneficios li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 7px; height: 7px; background: var(--dorado); transform: rotate(45deg); }
+  #altaForm .tipos { margin: 8px 0 12px; }
+  label.check2 { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  label.check2 input { width: 20px; height: 20px; accent-color: var(--dorado); }
   .tipo { padding: 14px 10px; text-align: center; cursor: pointer; font-weight: 700; font-size: 16px; background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; }
   .tipo[aria-pressed="true"] { border-color: var(--dorado); background: rgba(212,175,55,.14); color: var(--dorado2); box-shadow: 0 0 0 1px var(--dorado) inset; }
   .precios { display: grid; justify-items: end; gap: 1px; white-space: nowrap; font-size: 12px; color: var(--gris); }
@@ -209,8 +215,55 @@
           <p class="error" id="socioError" role="alert"></p>
           <button class="btn btn-rojo" type="submit" id="socioEntrar">Entrar</button>
         </form>
-        <p style="margin-top:10px">¿Todavía no lo tenés? 2 lavados detallados por mes (el 2.º con encerado), elegís vos el día y el horario, sin permanencia. Consultanos por WhatsApp.</p>
-        <div class="plan" id="planPrecios"></div>
+        <div id="altaInfo">
+          <h3 style="margin-top:18px">¿Todavía no lo tenés?</h3>
+          <ul class="beneficios">
+            <li>2 lavados detallados por mes, el 2.º con encerado</li>
+            <li>Elegís vos el día y el horario, con prioridad de turno</li>
+            <li>15 % OFF en los demás servicios desde el 2.º mes</li>
+            <li>Un regalo sorpresa en el 3.er mes</li>
+            <li id="benef2">¿Otro vehículo? Lo sumás sin pagar plan y cada lavado detallado te sale con descuento</li>
+            <li>Sin permanencia</li>
+          </ul>
+          <div class="plan" id="planPrecios"></div>
+          <button type="button" class="btn btn-rojo" id="altaAbrir" style="margin-top:12px">Quiero el plan</button>
+        </div>
+        <form id="altaForm" hidden novalidate>
+          <h3 style="margin-top:18px">Suscribite al plan</h3>
+          <p class="ayuda" style="margin:4px 0 0">¿Qué vehículo es?</p>
+          <div class="tipos" id="altaTipos" role="group" aria-label="Tamaño del vehículo">
+            <button type="button" class="tipo" data-t="Auto" aria-pressed="false">Auto</button>
+            <button type="button" class="tipo" data-t="SUV" aria-pressed="false">SUV</button>
+            <button type="button" class="tipo" data-t="Camioneta" aria-pressed="false">Camioneta</button>
+          </div>
+          <div class="fila">
+            <label>Patente <input id="altaPat" maxlength="12" autocapitalize="characters" placeholder="AB123CD"></label>
+            <label>Marca y modelo <input id="altaVeh" maxlength="80" placeholder="Peugeot 208"></label>
+          </div>
+          <label>Nombre y apellido del titular <input id="altaNom" autocomplete="name" maxlength="80"></label>
+          <div class="fila">
+            <label>WhatsApp <small>con característica, sin 0 ni 15</small><input id="altaTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="2262 123456"></label>
+            <label>Gmail <input id="altaMail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="nombre@gmail.com"></label>
+          </div>
+          <label class="check2"><input type="checkbox" id="alta2"> Quiero sumar un 2.º vehículo <small id="alta2Ayuda"></small></label>
+          <div id="alta2Datos" hidden>
+            <div class="tipos" id="alta2Tipos" role="group" aria-label="Tamaño del 2.º vehículo">
+              <button type="button" class="tipo" data-t="Auto" aria-pressed="false">Auto</button>
+              <button type="button" class="tipo" data-t="SUV" aria-pressed="false">SUV</button>
+              <button type="button" class="tipo" data-t="Camioneta" aria-pressed="false">Camioneta</button>
+            </div>
+            <div class="fila">
+              <label>Patente del 2.º <input id="alta2Pat" maxlength="12" autocapitalize="characters"></label>
+              <label>Marca y modelo del 2.º <input id="alta2Veh" maxlength="80"></label>
+            </div>
+          </div>
+          <div class="trampa" aria-hidden="true"><label>Web <input id="altaWeb" tabindex="-1" autocomplete="off"></label></div>
+          <div class="resumen" id="altaResumen"></div>
+          <p class="error" id="altaError" role="alert"></p>
+          <button class="btn btn-rojo" type="submit" id="altaEnviar">Suscribirme</button>
+          <button type="button" class="linkchico" id="altaCancelar">Volver</button>
+        </form>
+        <div id="altaOk" hidden></div>
       </div>
       <div id="socioDentro" hidden>
         <h3 id="socioHola"></h3>
@@ -323,8 +376,8 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 /* ---------------- servidor (o demo fuera de Google) ---------------- */
 async function api(fn, ...args) {
   if (!IS_GAS) return DEMO[fn](...args);
-  let url = window.API_URL + '?api=' + ({ reservar: 'reservar', suscriptor: 'suscriptor' }[fn] || 'datos') + '&t=' + Date.now();
-  if (fn === 'reservar') url += '&d=' + encodeURIComponent(JSON.stringify(args[0]));
+  let url = window.API_URL + '?api=' + ({ reservar: 'reservar', suscriptor: 'suscriptor', pedirPlan: 'alta' }[fn] || 'datos') + '&t=' + Date.now();
+  if (fn === 'reservar' || fn === 'pedirPlan') url += '&d=' + encodeURIComponent(JSON.stringify(args[0]));
   if (fn === 'suscriptor') url += '&tel=' + encodeURIComponent(args[0]) + '&pat=' + encodeURIComponent(args[1]);
   if (fn === 'getDatos' && args[0]) url += '&socio=' + encodeURIComponent(args[0].tel) + '&pat=' + encodeURIComponent(args[0].patente);
   let r;
@@ -370,7 +423,19 @@ const DEMO = (() => {
   const espera = (v, ms) => new Promise((ok) => setTimeout(() => ok(v), ms || 250));
   const falla = (m) => new Promise((_, no) => setTimeout(() => no(new Error(m)), 250));
   return {
-    getDatos: (socio) => espera({ negocio: { whatsapp: '5492262367716', direccion: '22 y 63, Necochea', instagram: '', alias: 'leandro.casarin2005', mpLink: 'https://link.mercadopago.com.ar/alldetailing', plan: { Auto: 60000, SUV: 75000, Camioneta: 85000 } }, servicios, horarios: HORARIOS, dias: dias(socio ? DIAS_SOCIO : DIAS_PUBLICO) }),
+    getDatos: (socio) => espera({ negocio: { whatsapp: '5492262367716', direccion: '22 y 63, Necochea', instagram: '', alias: 'leandro.casarin2005', mpLink: 'https://link.mercadopago.com.ar/alldetailing', plan: { Auto: 60000, SUV: 75000, Camioneta: 85000 }, descuento2: 20 }, servicios, horarios: HORARIOS, dias: dias(socio ? DIAS_SOCIO : DIAS_PUBLICO) }),
+    pedirPlan: (d) => {
+      if (!d.tipo) return falla('Elegí si es auto, SUV o camioneta.');
+      if (pat(d.patente).length < 6) return falla('Escribí la patente del vehículo.');
+      if (String(d.vehiculo || '').trim().length < 2) return falla('Contanos qué vehículo es (marca y modelo).');
+      if (String(d.nombre || '').trim().length < 2) return falla('Escribí el nombre del titular.');
+      if (soloNum(d.whatsapp).length < 10) return falla('Revisá tu número de WhatsApp (con característica, sin 0 ni 15).');
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(d.email || '')) return falla('Revisá tu mail (ej.: nombre@gmail.com).');
+      const ya = suscriptores.find((x) => soloNum(x.tel) === soloNum(d.whatsapp) || pat(x.patente) === pat(d.patente));
+      if (ya && ya.activo) return falla('Ya tenés el plan activo. Entrá con "Soy suscriptor" usando tu WhatsApp y tu patente.');
+      if (!ya) suscriptores.push({ tel: d.whatsapp, patente: d.patente, nombre: d.nombre, vehiculo: d.vehiculo, tipo: d.tipo, alta: iso(new Date()), activo: false });
+      return espera({ nuevo: !ya, tipo: d.tipo, monto: { Auto: 60000, SUV: 75000, Camioneta: 85000 }[d.tipo], whatsapp: '5492262367716' }, 400);
+    },
     suscriptor: (tel, patente) => {
       const x = buscar(tel, patente);
       if (!x) return falla('No encontramos un plan con ese WhatsApp y esa patente. Escribinos por WhatsApp y lo vemos.');
@@ -504,6 +569,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-co
 
 function renderSocio() {
   const dentro = !!st.socio;
+  if (st.datos.negocio.descuento2) $('benef2').textContent = `¿Otro vehículo? Lo sumás sin pagar plan y cada lavado detallado te sale ${st.datos.negocio.descuento2} % menos`;
   $('planPrecios').innerHTML = ['Auto', 'SUV', 'Camioneta'].filter(precioPlan).map((t) => `<div class="cupo"><span>${t}</span><b>${precio(precioPlan(t))} por mes</b></div>`).join('');
   $('socioFuera').hidden = dentro; $('socioDentro').hidden = !dentro;
   $('paso1').hidden = dentro; $('datosPublico').hidden = dentro;
@@ -514,7 +580,9 @@ function renderSocio() {
   $('socioHola').textContent = 'Hola, ' + st.socio.nombre;
   $('socioDia').textContent = st.socio.dia;
   $('socioPago').innerHTML = pagoHtml(st.socio.tipo);
-  $('socioAuto').textContent = 'Plan mensual · ' + st.socio.vehiculo + ' · ' + st.socio.patente + ' (único vehículo del plan)';
+  const v2 = st.socio.vehiculo2;
+  $('socioAuto').textContent = 'Plan mensual · ' + st.socio.vehiculo + ' · ' + st.socio.patente + (v2 ? '' : ' (único vehículo del plan)');
+  if (v2) $('socioAuto').textContent += ` · 2.º vehículo: ${v2.vehiculo} ${v2.patente} — reservalo como turno común; el lavado detallado te sale ${precio(conDescuento(v2.tipo || 'Auto')) || 'con descuento'}.`;
   const meses = [...new Set(st.datos.dias.map((d) => mesDe(d.fecha)))];
   $('socioCupos').innerHTML = meses.map((m) => { const u = usados(m); return `<div class="cupo"><span>${periodo(m)[0].toUpperCase() + periodo(m).slice(1)}: <b>${u} de ${CUPO}</b> lavados reservados</span><span class="puntos">${Array.from({ length: CUPO }, (_, i) => `<i class="${i < u ? 'u' : ''}"></i>`).join('')}</span></div>`; }).join('');
 }
@@ -529,6 +597,50 @@ function renderPie() {
   partes.push(`<div>ALL DETAILING · Lunes a sábado de 8 a 13 y de 15 a 19 hs</div>`);
   $('pie').innerHTML = partes.join('');
 }
+
+/* ---------------- alta al plan ---------------- */
+const alta = { tipo: null, tipo2: null };
+const lavadoPrecio = (t) => { const l = st.datos.servicios.find((s) => s.id === 'lavado'); return l ? l.precios[tipoKey(t)] : null; };
+const conDescuento = (t) => { const p = lavadoPrecio(t), d = st.datos.negocio.descuento2 || 0; return p && d ? Math.round(p * (100 - d) / 100) : null; };
+function renderAlta() {
+  document.querySelectorAll('#altaTipos .tipo').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === alta.tipo)));
+  document.querySelectorAll('#alta2Tipos .tipo').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === alta.tipo2)));
+  $('alta2Datos').hidden = !$('alta2').checked;
+  const d = st.datos.negocio.descuento2;
+  $('alta2Ayuda').textContent = d ? `(no paga plan: cada lavado detallado con ${d} % menos)` : '(no paga plan)';
+  const l = [];
+  l.push(`<div>Plan: <b>${alta.tipo ? alta.tipo + (precioPlan(alta.tipo) ? ' · ' + precio(precioPlan(alta.tipo)) + ' por mes' : '') : '<span class="falta">elegí el vehículo</span>'}</b></div>`);
+  if ($('alta2').checked) l.push(`<div>2.º vehículo: <b>${alta.tipo2 ? alta.tipo2 + (conDescuento(alta.tipo2) ? ' · lavado detallado ' + precio(conDescuento(alta.tipo2)) + ' (en vez de ' + precio(lavadoPrecio(alta.tipo2)) + ')' : '') : '<span class="falta">elegí el tamaño</span>'}</b></div>`);
+  $('altaResumen').innerHTML = l.join('');
+}
+function mostrarAltaOk(r, nombre, patente) {
+  const monto = precio(r.monto);
+  const msg = ['¡Hola ALL DETAILING! Me suscribí al plan mensual desde la página.', '', '👤 ' + nombre, '🚙 ' + r.tipo + ' · ' + patente + (monto ? ' · ' + monto + ' por mes' : ''), '', 'Te mando el comprobante del pago.'].join('\n');
+  const wa = r.whatsapp || st.datos.negocio.whatsapp;
+  $('altaOk').innerHTML = `<div class="ok" style="margin-top:14px;padding:22px 16px"><div class="sello">✓</div><h2>${r.nuevo ? '¡Te anotamos!' : 'Ya teníamos tu pedido'}</h2>
+    <p>Tu plan se activa cuando recibimos el pago del primer mes. Después entrás con <b>Soy suscriptor</b> usando tu WhatsApp y tu patente.</p>
+    <div style="text-align:left">${pagoHtml(r.tipo)}</div>
+    ${wa ? `<a class="btn btn-wa" style="margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">Mandar el comprobante por WhatsApp</a>` : ''}</div>`;
+  $('altaForm').hidden = true; $('altaOk').hidden = false;
+  $('altaOk').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('altaAbrir').addEventListener('click', () => { $('altaInfo').hidden = true; $('altaForm').hidden = false; renderAlta(); $('altaForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+$('altaCancelar').addEventListener('click', () => { $('altaForm').hidden = true; $('altaInfo').hidden = false; });
+$('altaTipos').addEventListener('click', (e) => { const b = e.target.closest('.tipo'); if (!b) return; alta.tipo = b.dataset.t; renderAlta(); });
+$('alta2Tipos').addEventListener('click', (e) => { const b = e.target.closest('.tipo'); if (!b) return; alta.tipo2 = b.dataset.t; renderAlta(); });
+$('alta2').addEventListener('change', renderAlta);
+$('altaForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('altaError').textContent = '';
+  const v = (id) => $(id).value.trim();
+  const d = { tipo: alta.tipo, patente: v('altaPat'), vehiculo: v('altaVeh'), nombre: v('altaNom'), whatsapp: v('altaTel').replace(/\D/g, ''), email: v('altaMail'), web: v('altaWeb') };
+  if ($('alta2').checked) d.vehiculo2 = { tipo: alta.tipo2, patente: v('alta2Pat'), vehiculo: v('alta2Veh') };
+  if (!d.tipo) { $('altaError').textContent = 'Elegí si es auto, SUV o camioneta.'; return; }
+  if ($('alta2').checked && !alta.tipo2) { $('altaError').textContent = 'Elegí el tamaño del 2.º vehículo.'; return; }
+  const b = $('altaEnviar'); b.disabled = true; b.textContent = 'Enviando…';
+  try { const r = await api('pedirPlan', d); mostrarAltaOk(r, d.nombre, d.patente.toUpperCase()); }
+  catch (err) { $('altaError').textContent = err.message; }
+  finally { b.disabled = false; b.textContent = 'Suscribirme'; }
+});
 
 /* ---------------- eventos ---------------- */
 $('socioAbrir').addEventListener('click', () => { $('socioForm').hidden = false; $('socioAbrir').hidden = true; $('socioTel').focus(); });
